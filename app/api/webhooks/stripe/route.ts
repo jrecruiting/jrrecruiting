@@ -181,6 +181,12 @@ export async function POST(req: Request) {
             paidAt: new Date(),
             stripePaymentIntentId:
               typeof session.payment_intent === "string" ? session.payment_intent : null,
+            // amountCents was set to the pre-discount price when checkout
+            // started. If a Stripe promotion code was applied on Stripe's page,
+            // what was actually charged is lower -- record that, so the
+            // admin Payments page matches Stripe. Left untouched if Stripe
+            // doesn't report a total.
+            amountCents: session.amount_total ?? undefined,
           },
         });
         await activateListing(playerId);

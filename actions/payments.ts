@@ -57,6 +57,13 @@ export async function createListingCheckoutSession(
   const checkoutSession = await stripe.checkout.sessions.create({
     mode: "payment",
     payment_method_types: ["card"],
+    // Lets a one-off special price be handled entirely in the Stripe
+    // dashboard: create a coupon + promotion code there and the customer
+    // enters it on Stripe's own checkout page. One-time payments only --
+    // the installment-plan session below deliberately doesn't get this.
+    // The webhook records session.amount_total, so the Payments page shows
+    // what was actually charged after any discount.
+    allow_promotion_codes: true,
     line_items: [
       {
         price_data: {
