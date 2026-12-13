@@ -42,8 +42,8 @@ export default function ContentRemovalPage() {
             access your account, or the content in question isn&apos;t
             something you can edit yourself, send us a removal request
             through the button below or by emailing{" "}
-            <a href="mailto:j.r.recruiting13@gmail.com" className="text-gold hover:underline">
-              j.r.recruiting13@gmail.com
+            <a href="mailto:jrodriguez@jrrecruiting.com" className="text-gold hover:underline">
+              jrodriguez@jrrecruiting.com
             </a>
             .
           </p>

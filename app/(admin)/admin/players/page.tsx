@@ -14,6 +14,7 @@ import { Plus, Eye, EyeSlash } from "@phosphor-icons/react/dist/ssr";
 import { playerTypeLabel } from "@/lib/player-types";
 import { ProjectionQuickSelect } from "@/components/admin/projection-quick-select";
 import { setPlayerHiddenAdmin } from "@/actions/players";
+import { YearlyDueSummary } from "@/components/admin/yearly-payment-status";
 
 const statusVariant: Record<string, "default" | "secondary" | "outline" | "destructive"> = {
   ACTIVE: "default",
@@ -138,6 +139,17 @@ export default async function AdminPlayersPage() {
                       </form>
                     )}
                   </div>
+                  {player.agreementYears != null &&
+                    player.nextYearDueAt &&
+                    player.agreementYearsPaid < player.agreementYears && (
+                      <div className="mt-1.5">
+                        <YearlyDueSummary
+                          agreementYears={player.agreementYears}
+                          agreementYearsPaid={player.agreementYearsPaid}
+                          nextYearDueAt={player.nextYearDueAt}
+                        />
+                      </div>
+                    )}
                 </TableCell>
                 <TableCell>
                   {player._count.profileViews > 0 ? (

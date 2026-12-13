@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
 import { prisma } from "@/lib/prisma";
 import { scheduleOutboxFlush } from "@/lib/email/send";
+import { addYears } from "@/lib/agreement";
 
 async function activateListing(playerId: string) {
   const player = await prisma.player.findUnique({
@@ -189,6 +190,25 @@ export async function POST(req: Request) {
             amountCents: session.amount_total ?? undefined,
           },
         });
+
+        // Multi-year agreement: the first year was just paid, so start the
+        // "next year due" reminder. Only the first time this payment is seen
+        // as paid -- Stripe redelivers events, and a redelivery must not
+        // wind the counters back after the admin has marked a later year paid.
+        const agreementYears = Number(session.metadata?.agreementYears);
+        if (payment.status !== "PAID" && Number.isInteger(agreementYears) && agreementYears > 1) {
+          const acceptedAt = new Date(session.metadata?.agreementAcceptedAt ?? "");
+          await prisma.player.update({
+            where: { id: playerId },
+            data: {
+              agreementYears,
+              agreementYearsPaid: 1,
+              nextYearDueAt: addYears(new Date(), 1),
+              agreementAcceptedAt: Number.isNaN(acceptedAt.getTime()) ? new Date() : acceptedAt,
+            },
+          });
+        }
+
         await activateListing(playerId);
       }
     }

@@ -10,6 +10,7 @@ import { AddSportForm } from "@/components/player/add-sport-form";
 import { formatPacificDate, formatPacificDateTime } from "@/lib/format-date";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { MarkYearPaidButton, YearlyDueSummary } from "@/components/admin/yearly-payment-status";
 
 // Forces this page's HTTP response to carry Next's full dynamic-route
 // Cache-Control ("private, no-cache, no-store, max-age=0, must-revalidate"
@@ -120,6 +121,32 @@ export default async function EditPlayerPage({
               feed, or be reachable by a direct profile link. The profile, stats, and view
               history are unchanged and nothing has been deleted.
             </p>
+          </CardContent>
+        </Card>
+      )}
+
+      {player.agreementYears != null && (
+        <Card className="border-gold/50 bg-gold/5">
+          <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-1">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                {player.agreementYears}-year locked price &middot; {player.agreementYearsPaid} of{" "}
+                {player.agreementYears} years paid
+              </p>
+              <YearlyDueSummary
+                agreementYears={player.agreementYears}
+                agreementYearsPaid={player.agreementYearsPaid}
+                nextYearDueAt={player.nextYearDueAt}
+              />
+              <p className="text-xs text-muted-foreground">
+                Invoice the next year yourself, then mark it paid to move the due date out a year.
+              </p>
+            </div>
+            <MarkYearPaidButton
+              playerId={playerId}
+              agreementYears={player.agreementYears}
+              agreementYearsPaid={player.agreementYearsPaid}
+            />
           </CardContent>
         </Card>
       )}

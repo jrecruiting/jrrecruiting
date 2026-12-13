@@ -79,8 +79,8 @@ export function SiteFooter() {
       <div className="border-t border-border/60">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>&copy; {new Date().getFullYear()} J.R. Recruiting. All rights reserved.</p>
-          <a href="mailto:j.r.recruiting13@gmail.com" className="hover:text-gold">
-            j.r.recruiting13@gmail.com
+          <a href="mailto:jrodriguez@jrrecruiting.com" className="hover:text-gold">
+            jrodriguez@jrrecruiting.com
           </a>
         </div>
       </div>

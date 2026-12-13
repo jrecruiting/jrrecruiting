@@ -1,7 +1,14 @@
-// Base one-time listing rate is $800/year of eligibility remaining.
-// Packages lock in a lower per-year rate the earlier an athlete signs up,
-// paid as a single one-time fee covering all years through graduation.
+// Base listing rate is $800/year of eligibility remaining.
+// Signing up early locks in a lower per-year rate (the "Early Sign-Up
+// Price"). Multi-year packages are an agreement for every remaining year,
+// billed one year at a time: the first year is charged at checkout and the
+// later years are invoiced by hand (see Player.nextYearDueAt). Senior and
+// JUCO/Transfer are a single year, so one payment covers everything.
 export const BASE_ANNUAL_RATE_CENTS = 80_000;
+
+/** Early Sign-Up Price per year. Freshman gets a deeper rate for the longest commitment. */
+export const EARLY_SIGNUP_ANNUAL_RATE_CENTS = 65_000;
+export const FRESHMAN_ANNUAL_RATE_CENTS = 60_000;
 
 export type PackageTierId = "freshman" | "sophomore" | "junior" | "senior" | "juco" | "transfer";
 
@@ -10,16 +17,18 @@ export type PackageTier = {
   name: string;
   gradeLabel: string;
   years: number;
-  discountPercent: number;
+  annualRateCents: number;
+  /** True for multi-year agreements paid one year at a time. */
+  billedAnnually: boolean;
 };
 
-// High-school packages — 4 grad-year tiers, discount scales with years of
-// eligibility remaining (the earlier you sign up, the more you save).
+// High-school packages — 4 grad-year tiers. The earlier you sign up, the
+// more years are locked in at the Early Sign-Up Price (so the more you save).
 export const PACKAGE_TIERS: PackageTier[] = [
-  { id: "freshman", name: "Freshman Launch", gradeLabel: "Freshman", years: 4, discountPercent: 30 },
-  { id: "sophomore", name: "Sophomore Rise", gradeLabel: "Sophomore", years: 3, discountPercent: 20 },
-  { id: "junior", name: "Junior Push", gradeLabel: "Junior", years: 2, discountPercent: 10 },
-  { id: "senior", name: "Senior Signing", gradeLabel: "Senior", years: 1, discountPercent: 0 },
+  { id: "freshman", name: "Freshman Launch", gradeLabel: "Freshman", years: 4, annualRateCents: FRESHMAN_ANNUAL_RATE_CENTS, billedAnnually: true },
+  { id: "sophomore", name: "Sophomore Rise", gradeLabel: "Sophomore", years: 3, annualRateCents: EARLY_SIGNUP_ANNUAL_RATE_CENTS, billedAnnually: true },
+  { id: "junior", name: "Junior Push", gradeLabel: "Junior", years: 2, annualRateCents: EARLY_SIGNUP_ANNUAL_RATE_CENTS, billedAnnually: true },
+  { id: "senior", name: "Senior Signing", gradeLabel: "Senior", years: 1, annualRateCents: BASE_ANNUAL_RATE_CENTS, billedAnnually: false },
 ];
 
 // JUCO and Transfer players aren't tiered by grad year — each is a single
@@ -41,7 +50,8 @@ export const FLAT_PACKAGE_TIERS: PackageTier[] = FLAT_PACKAGE_CATEGORIES.map((ca
   name: cat.sectionName,
   gradeLabel: cat.sectionName,
   years: 1,
-  discountPercent: 0,
+  annualRateCents: BASE_ANNUAL_RATE_CENTS,
+  billedAnnually: false,
 }));
 
 // JUCO/Transfer athletes are often old enough to sign themselves up, not
@@ -51,9 +61,12 @@ export function signUpHrefForTier(tier: PackageTier) {
 }
 
 export function priceForTier(tier: PackageTier) {
-  const annualRateCents = Math.round(BASE_ANNUAL_RATE_CENTS * (1 - tier.discountPercent / 100));
+  const { annualRateCents } = tier;
   const totalCents = annualRateCents * tier.years;
-  return { annualRateCents, totalCents };
+  // What checkout actually charges today: one year for a multi-year
+  // agreement, the whole fee for a single-year package.
+  const firstPaymentCents = tier.billedAnnually ? annualRateCents : totalCents;
+  return { annualRateCents, totalCents, firstPaymentCents };
 }
 
 /** Undiscounted total ($800/yr x years) — what subscription plans pay in exchange for spreading payment out. */

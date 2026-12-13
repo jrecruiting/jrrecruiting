@@ -46,6 +46,10 @@ export function PaymentOptions({
   const { annualRateCents, totalCents } = priceForTier(tier);
   const fullCents = fullPriceForTier(tier);
   const savingsCents = fullCents - totalCents;
+  // Freshman/Sophomore/Junior: an agreement for every remaining year, billed
+  // one year at a time. The first year is what checkout charges today.
+  const annual = tier.billedAnnually;
+  const gradYear = gradYearForTier(tier);
 
   return (
     <div className="flex flex-col gap-4">
@@ -57,7 +61,7 @@ export function PaymentOptions({
           className={mode === "full" ? "" : "text-foreground/60 hover:text-foreground"}
           onClick={() => setMode("full")}
         >
-          Pay in Full
+          {annual ? "Early Sign-Up Price" : "Pay in Full"}
         </Button>
         <Button
           type="button"
@@ -121,6 +125,41 @@ export function PaymentOptions({
                 <CardTitle className="text-base">Listing fee &mdash; {tier.name}</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col gap-4">
+                {annual ? (
+                  <div className="flex flex-col gap-3">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-sm text-muted-foreground">
+                        Year 1 of {tier.years} &middot; due today
+                      </span>
+                      <span className="font-heading text-2xl font-bold">{formatCents(annualRateCents)}</span>
+                    </div>
+                    <div className="flex flex-col gap-1.5 rounded-lg border border-gold/30 bg-gold/5 px-3 py-2.5 text-sm">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-muted-foreground">Price locked for {tier.years} years</span>
+                        <span className="font-semibold">{formatCents(annualRateCents)} per year</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-muted-foreground">
+                          {tier.years === 2 ? "Year 2" : `Years 2 to ${tier.years}`} ({formatCents(annualRateCents)}
+                          {tier.years > 2 ? " each" : ""})
+                        </span>
+                        <span className="text-right font-semibold">
+                          {tier.years === 2 ? "invoiced one year from today" : "invoiced once a year"}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-muted-foreground">Total if you stay all {tier.years} years</span>
+                        <span className="font-semibold">
+                          {formatCents(totalCents)} &middot;{" "}
+                          <span className="text-gold">Save {formatCents(savingsCents)}</span>
+                        </span>
+                      </div>
+                    </div>
+                    <p className="text-right text-xs text-muted-foreground">
+                      Covered through Class of {gradYear}. You can stop after any year and owe nothing further.
+                    </p>
+                  </div>
+                ) : (
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm text-muted-foreground">One-time athlete profile listing</span>
@@ -143,14 +182,17 @@ export function PaymentOptions({
                   {tier.years > 1 && (
                     <p className="text-right text-xs text-muted-foreground">
                       {formatCents(annualRateCents)}/yr &middot; {tier.years} years covered, through
-                      Class of {gradYearForTier(tier)}
+                      Class of {gradYear}
                     </p>
                   )}
                 </div>
+                )}
                 <PaymentButton
                   playerId={playerId}
                   priceLabel={displayPriceLabel}
                   promoCode={appliedPromo ?? undefined}
+                  agreementYears={annual ? tier.years : undefined}
+                  annualLabel={formatCents(annualRateCents)}
                 />
               </CardContent>
             </Card>

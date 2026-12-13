@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DUE_SOON_DAYS } from "@/lib/agreement";
 
 export default async function AdminOverviewPage() {
   const [
@@ -11,6 +12,7 @@ export default async function AdminOverviewPage() {
     pendingClaimCount,
     pendingOfferCount,
     pendingSchoolInterestCount,
+    yearlyPaymentsDueCount,
   ] = await Promise.all([
     prisma.player.count(),
     prisma.coachProfile.count({ where: { verificationStatus: "APPROVED" } }),
@@ -27,6 +29,11 @@ export default async function AdminOverviewPage() {
     prisma.claimRequest.count({ where: { status: "PENDING" } }),
     prisma.offer.count({ where: { status: "PENDING" } }),
     prisma.schoolInterest.count({ where: { status: "PENDING" } }),
+    // Multi-year agreements whose next year is overdue or due within 30
+    // days (a null due date never matches `lte`, so finished ones drop out).
+    prisma.player.count({
+      where: { nextYearDueAt: { lte: new Date(Date.now() + DUE_SOON_DAYS * 24 * 60 * 60 * 1000) } },
+    }),
   ]);
 
   const stats = [
@@ -40,6 +47,11 @@ export default async function AdminOverviewPage() {
       label: "Pending Schools in Contact",
       value: pendingSchoolInterestCount,
       href: "/admin/school-interest",
+    },
+    {
+      label: "Yearly Payments Due Soon",
+      value: yearlyPaymentsDueCount,
+      href: "/admin/yearly-payments",
     },
   ];
 

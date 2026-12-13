@@ -6,4 +6,4 @@ export const EMAIL_FROM = process.env.EMAIL_FROM || "J.R. Recruiting <onboarding
 
 export const APP_URL = process.env.AUTH_URL || "http://localhost:3000";
 
-export const ADMIN_EMAIL = "j.r.recruiting13@gmail.com";
+export const ADMIN_EMAIL = "jrodriguez@jrrecruiting.com";

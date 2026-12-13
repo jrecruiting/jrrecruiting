@@ -32,10 +32,10 @@ export default function ContactPage() {
             <div>
               <p className="text-sm font-semibold">Email</p>
               <a
-                href="mailto:j.r.recruiting13@gmail.com"
+                href="mailto:jrodriguez@jrrecruiting.com"
                 className="text-sm text-muted-foreground hover:text-gold"
               >
-                j.r.recruiting13@gmail.com
+                jrodriguez@jrrecruiting.com
               </a>
             </div>
           </div>

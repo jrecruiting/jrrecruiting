@@ -194,6 +194,17 @@ model Player {
   listingStatus ListingStatus @default(DRAFT)
   publishedAt   DateTime?
 
+  // Multi-year agreement (Freshman/Sophomore/Junior packages are billed one
+  // year at a time). The admin invoices the later years by hand, so these
+  // fields exist only to remind them when the next year is due. null
+  // agreementYears = a single-payment package, nothing to track.
+  agreementYears      Int?
+  agreementYearsPaid  Int       @default(0)
+  nextYearDueAt       DateTime?
+  // When the parent ticked the "I agree to the multi-year terms" box at
+  // checkout -- the record that they accepted the commitment.
+  agreementAcceptedAt DateTime?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   // Set explicitly (not @updatedAt) only where the profile fields above are
@@ -219,6 +230,7 @@ model Player {
   @@index([gender, gradYear])
   @@index([playerType])
   @@index([listingStatus])
+  @@index([nextYearDueAt])
   @@map("players")
 }
 

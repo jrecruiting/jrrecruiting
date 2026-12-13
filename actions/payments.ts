@@ -49,7 +49,19 @@ export async function createListingCheckoutSession(
 
   const tier = tierForPlayer(player);
   const promoApplied = isValidPromoCode(formData.get("promoCode")?.toString(), tier);
-  const totalCents = promoApplied ? PROMO_ONE_TIME_CENTS : priceForTier(tier).totalCents;
+  // Multi-year packages charge only year one here; the later years are
+  // invoiced by the admin (the webhook records when the next one is due).
+  const { firstPaymentCents } = priceForTier(tier);
+  const totalCents = promoApplied ? PROMO_ONE_TIME_CENTS : firstPaymentCents;
+
+  // A multi-year package is a commitment to every year, so the parent has
+  // to say they understand that before being sent to Stripe. Enforced here,
+  // not just in the form, so it can't be skipped.
+  if (tier.billedAnnually && formData.get("agreementAccepted") !== "on") {
+    return {
+      error: `Please confirm you agree to the multi-year terms before continuing.`,
+    };
+  }
 
   const headersList = await headers();
   const origin = headersList.get("origin") ?? process.env.AUTH_URL ?? "http://localhost:3000";
@@ -70,7 +82,7 @@ export async function createListingCheckoutSession(
           currency: "usd",
           unit_amount: totalCents,
           product_data: {
-            name: `J.R. Recruiting listing — ${player.firstName} ${player.lastName} (${tier.name})${promoApplied ? " — promo applied" : ""}`,
+            name: `J.R. Recruiting listing — ${player.firstName} ${player.lastName} (${tier.name}${tier.billedAnnually ? `, year 1 of ${tier.years}` : ""})${promoApplied ? " — promo applied" : ""}`,
           },
         },
         quantity: 1,
@@ -78,7 +90,18 @@ export async function createListingCheckoutSession(
     ],
     success_url: `${origin}/dashboard/players/${playerId}/payment?success=1`,
     cancel_url: `${origin}/dashboard/players/${playerId}/payment?canceled=1`,
-    metadata: { playerId, parentId: session.user.id },
+    metadata: {
+      playerId,
+      parentId: session.user.id,
+      // Only multi-year packages carry these; the webhook reads them to
+      // start the "next year due" reminder once the first year is paid.
+      ...(tier.billedAnnually
+        ? {
+            agreementYears: String(tier.years),
+            agreementAcceptedAt: new Date().toISOString(),
+          }
+        : {}),
+    },
   });
 
   if (!checkoutSession.url) {

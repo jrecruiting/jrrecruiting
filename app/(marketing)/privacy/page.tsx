@@ -113,8 +113,8 @@ export default function PrivacyPage() {
           <h2 className="font-heading text-lg font-semibold text-foreground">9. Contact</h2>
           <p>
             Questions about this policy or your data? Reach us at{" "}
-            <a href="mailto:j.r.recruiting13@gmail.com" className="text-gold hover:underline">
-              j.r.recruiting13@gmail.com
+            <a href="mailto:jrodriguez@jrrecruiting.com" className="text-gold hover:underline">
+              jrodriguez@jrrecruiting.com
             </a>{" "}
             or through our{" "}
             <a href="/contact" className="text-gold hover:underline">

@@ -114,7 +114,7 @@ export function PaymentPlanOptions({
       </p>
       <p className="text-xs text-muted-foreground">
         Payment plans pay the full listing rate over time and don&apos;t include the
-        early-signup discount available when paying in full. Billing stops automatically
+        Early Sign-Up Price. Billing stops automatically
         once the balance is paid off. Your profile goes live as soon as the first payment
         succeeds.
       </p>

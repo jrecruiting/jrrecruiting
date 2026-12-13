@@ -13,7 +13,6 @@ const INCLUDED_ITEMS = [
   "A verified, searchable profile coaches can find by state, sport, and grad year",
   "Personal outreach to coaches from our recruiting team, on top of the site listing",
   "Editing of your athlete's game and season film, done by our team to help it stand out to coaches",
-  "One fee, no recurring charges — active through graduation",
 ];
 
 export default async function PlayerPaymentPage({
@@ -31,8 +30,16 @@ export default async function PlayerPaymentPage({
   if (!player || player.parentId !== session!.user.id) notFound();
 
   const tier = tierForPlayer(player);
-  const { totalCents } = priceForTier(tier);
-  const priceLabel = formatCents(totalCents);
+  // What checkout charges today: the first year of a multi-year package, or
+  // the whole fee for a single-year one.
+  const { firstPaymentCents } = priceForTier(tier);
+  const priceLabel = formatCents(firstPaymentCents);
+  const includedItems = [
+    ...INCLUDED_ITEMS,
+    tier.billedAnnually
+      ? `Price locked for ${tier.years} years, paid one year at a time — stop whenever you like`
+      : "One fee, no recurring charges — active through graduation",
+  ];
 
   if (player.listingStatus === "ACTIVE") {
     return (
@@ -75,7 +82,7 @@ export default async function PlayerPaymentPage({
               What&apos;s included
             </p>
             <ul className="flex flex-col gap-1.5">
-              {INCLUDED_ITEMS.map((item) => (
+              {includedItems.map((item) => (
                 <li key={item} className="flex items-start gap-2 text-sm">
                   <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-gold" weight="fill" aria-hidden />
                   <span>{item}</span>

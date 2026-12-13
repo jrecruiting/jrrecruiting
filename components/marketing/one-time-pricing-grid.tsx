@@ -57,21 +57,44 @@ export function OneTimePricingGrid({
                     isBestValue ? "text-4xl text-gold" : "text-3xl"
                   }`}
                 >
-                  {formatCents(totalCents)}
+                  {formatCents(tier.billedAnnually ? annualRateCents : totalCents)}
+                  {tier.billedAnnually && (
+                    <span className="ml-1.5 font-sans text-sm font-medium tracking-normal text-muted-foreground">
+                      per year
+                    </span>
+                  )}
                 </span>
                 <p className="text-xs text-muted-foreground">
-                  {formatCents(annualRateCents)}/yr &middot; {tier.years} year
-                  {tier.years === 1 ? "" : "s"} covered
+                  {tier.billedAnnually
+                    ? `Price locked for ${tier.years} years · paid one year at a time`
+                    : `${formatCents(annualRateCents)}/yr · ${tier.years} year${tier.years === 1 ? "" : "s"} covered`}
                 </p>
               </div>
+
+              {tier.billedAnnually && (
+                <div className="flex flex-col gap-1 rounded-lg border border-gold/30 bg-gold/5 px-3 py-2.5 text-sm">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-muted-foreground">Year 1, due at sign-up</span>
+                    <span className="font-semibold">{formatCents(annualRateCents)}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-muted-foreground">
+                      {tier.years === 2 ? "Year 2, invoiced one year later" : `Years 2 to ${tier.years}, invoiced once a year`}
+                    </span>
+                    <span className="font-semibold">{formatCents(annualRateCents)}</span>
+                  </div>
+                </div>
+              )}
 
               <div className="flex flex-col gap-1.5">
                 <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                   <div className="h-full rounded-full bg-gold" style={{ width: `${meterPercent}%` }} />
                 </div>
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="text-muted-foreground">
-                    {savingsCents > 0 ? `vs. ${formatCents(fullCents)} full rate` : "Full rate"}
+                    {savingsCents > 0
+                      ? `${tier.billedAnnually ? `${formatCents(totalCents)} if all years ` : ""}vs. ${formatCents(fullCents)} full rate`
+                      : "Full rate"}
                   </span>
                   <span className="font-semibold text-foreground">
                     {savingsCents > 0 ? `Save ${formatCents(savingsCents)}` : "—"}

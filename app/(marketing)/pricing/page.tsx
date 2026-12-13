@@ -6,7 +6,7 @@ import { Reveal } from "@/components/marketing/reveal";
 export const metadata: Metadata = {
   title: "Pricing",
   description:
-    "One-time listing packages for High School, JUCO, and Transfer athletes, with early-signup discounts and monthly payment plan options.",
+    "Listing packages for High School, JUCO, and Transfer athletes, with an Early Sign-Up Price and monthly payment plan options.",
 };
 
 export default function PricingPage() {
@@ -20,9 +20,9 @@ export default function PricingPage() {
           Start earlier, save more
         </h1>
         <p className="mt-4 text-balance text-muted-foreground">
-          Pay in full and lock in a discount for signing up early, or spread
-          the cost out with a monthly payment plan. Either way, it&apos;s a
-          one-time purchase. No recurring renewals once you&apos;re
+          Lock in the Early Sign-Up Price for every year of your package, paid one
+          year at a time, or spread the cost out with a monthly payment plan.
+          Either way, there are no recurring renewals once your package is
           paid off.
         </p>
       </div>

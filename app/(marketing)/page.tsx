@@ -40,7 +40,7 @@ export default function HomePage() {
             />
             <div className="flex flex-wrap items-center justify-center gap-2">
               {[
-                "One-time fee, no subscription",
+                "No subscription, no auto-renewals",
                 "Manually reviewed coaches only",
                 "Real-time profile-view alerts",
               ].map((label) => (
