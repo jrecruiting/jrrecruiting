@@ -192,7 +192,8 @@ export async function POST(req: Request) {
           where: { id: payment.id },
           data: {
             status: "PAID",
-            paidAt: new Date(),
+            // Keep the original date if Stripe redelivers the event.
+            paidAt: payment.paidAt ?? new Date(),
             stripePaymentIntentId:
               typeof session.payment_intent === "string" ? session.payment_intent : null,
             // amountCents was set to the pre-discount price when checkout
