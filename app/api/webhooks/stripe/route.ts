@@ -242,11 +242,17 @@ export async function POST(req: Request) {
       // The checkout-time invoice only contains the deposit (billing_reason
       // "subscription_create") -- not a real installment, so skip it here.
       if (plan && invoice.billing_reason !== "subscription_create") {
+        // Counted from Stripe's own invoices rather than added one at a
+        // time, so a redelivered event can't count an installment twice.
+        const paid = await stripe.invoices.list({ subscription: subId, status: "paid", limit: 100 });
+        const finished = plan.status === "COMPLETED" || plan.status === "CANCELED";
         await prisma.paymentPlanSubscription.update({
           where: { id: plan.id },
           data: {
-            installmentsPaid: { increment: 1 },
-            status: "ACTIVE",
+            installmentsPaid: paid.data.filter(
+              (i) => i.billing_reason !== "subscription_create" && i.total > 0
+            ).length,
+            status: finished ? plan.status : "ACTIVE",
             lastPaymentError: null,
           },
         });
