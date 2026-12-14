@@ -1,14 +1,18 @@
-// Base listing rate is $800/year of eligibility remaining.
-// Signing up early locks in a lower per-year rate (the "Early Sign-Up
-// Price"). Multi-year packages are an agreement for every remaining year,
+// Base listing rate is $800/year of eligibility remaining. That full rate is
+// what payment plans pay. Everyone gets a lower price for not using one, and
+// the earlier a high-school athlete signs up, the lower the yearly price (the
+// "Early Sign-Up Price"). Multi-year packages lock that yearly price and are
 // billed one year at a time: the first year is charged at checkout and the
 // later years are invoiced by hand (see Player.nextYearDueAt). Senior and
-// JUCO/Transfer are a single year, so one payment covers everything.
+// JUCO/Transfer are a single year, so one upfront payment covers everything.
 export const BASE_ANNUAL_RATE_CENTS = 80_000;
 
-/** Early Sign-Up Price per year. Freshman gets a deeper rate for the longest commitment. */
-export const EARLY_SIGNUP_ANNUAL_RATE_CENTS = 65_000;
-export const FRESHMAN_ANNUAL_RATE_CENTS = 60_000;
+/** Discounted yearly prices: the earlier the sign-up, the lower the price. */
+export const FRESHMAN_ANNUAL_RATE_CENTS = 55_000;
+export const SOPHOMORE_ANNUAL_RATE_CENTS = 57_500;
+export const JUNIOR_ANNUAL_RATE_CENTS = 60_000;
+/** Senior, JUCO and Transfer paying the whole year upfront. */
+export const UPFRONT_SINGLE_YEAR_CENTS = 65_000;
 
 export type PackageTierId = "freshman" | "sophomore" | "junior" | "senior" | "juco" | "transfer";
 
@@ -26,14 +30,14 @@ export type PackageTier = {
 // more years are locked in at the Early Sign-Up Price (so the more you save).
 export const PACKAGE_TIERS: PackageTier[] = [
   { id: "freshman", name: "Freshman Launch", gradeLabel: "Freshman", years: 4, annualRateCents: FRESHMAN_ANNUAL_RATE_CENTS, billedAnnually: true },
-  { id: "sophomore", name: "Sophomore Rise", gradeLabel: "Sophomore", years: 3, annualRateCents: EARLY_SIGNUP_ANNUAL_RATE_CENTS, billedAnnually: true },
-  { id: "junior", name: "Junior Push", gradeLabel: "Junior", years: 2, annualRateCents: EARLY_SIGNUP_ANNUAL_RATE_CENTS, billedAnnually: true },
-  { id: "senior", name: "Senior Signing", gradeLabel: "Senior", years: 1, annualRateCents: BASE_ANNUAL_RATE_CENTS, billedAnnually: false },
+  { id: "sophomore", name: "Sophomore Rise", gradeLabel: "Sophomore", years: 3, annualRateCents: SOPHOMORE_ANNUAL_RATE_CENTS, billedAnnually: true },
+  { id: "junior", name: "Junior Push", gradeLabel: "Junior", years: 2, annualRateCents: JUNIOR_ANNUAL_RATE_CENTS, billedAnnually: true },
+  { id: "senior", name: "Senior Signing", gradeLabel: "Senior", years: 1, annualRateCents: UPFRONT_SINGLE_YEAR_CENTS, billedAnnually: false },
 ];
 
 // JUCO and Transfer players aren't tiered by grad year — each is a single
-// flat package, identical in price/structure to Senior Signing (full
-// $800 rate, no early-signup discount, one year of listing coverage).
+// flat package, identical in price/structure to Senior Signing (discounted
+// upfront price or the full $800 on a plan, one year of listing coverage).
 export type FlatPackageCategory = {
   tierId: "juco" | "transfer";
   sectionName: string;
@@ -50,7 +54,7 @@ export const FLAT_PACKAGE_TIERS: PackageTier[] = FLAT_PACKAGE_CATEGORIES.map((ca
   name: cat.sectionName,
   gradeLabel: cat.sectionName,
   years: 1,
-  annualRateCents: BASE_ANNUAL_RATE_CENTS,
+  annualRateCents: UPFRONT_SINGLE_YEAR_CENTS,
   billedAnnually: false,
 }));
 

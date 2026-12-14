@@ -76,7 +76,7 @@ export function PricingCategory({
                 <SubscriptionPlans tiers={tiers} showGradYear={showGradYear} />
                 <p className="mx-auto mt-10 max-w-2xl text-center text-xs text-muted-foreground">
                   Payment plans pay the full listing rate over time and don&apos;t
-                  include the Early Sign-Up Price. Billing stops automatically
+                  include the discounted price. Billing stops automatically
                   once the balance is paid off.
                 </p>
               </>

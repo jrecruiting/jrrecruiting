@@ -10,6 +10,7 @@ import { AddSportForm } from "@/components/player/add-sport-form";
 import { formatPacificDate, formatPacificDateTime } from "@/lib/format-date";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { formatCents } from "@/lib/pricing";
 import { MarkYearPaidButton, YearlyDueSummary } from "@/components/admin/yearly-payment-status";
 
 // Forces this page's HTTP response to carry Next's full dynamic-route
@@ -130,7 +131,10 @@ export default async function EditPlayerPage({
           <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-col gap-1">
               <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                {player.agreementYears}-year locked price &middot; {player.agreementYearsPaid} of{" "}
+                {player.agreementYears}-year locked price
+                {player.agreementAnnualCents != null &&
+                  ` of ${formatCents(player.agreementAnnualCents)} per year`}{" "}
+                &middot; {player.agreementYearsPaid} of{" "}
                 {player.agreementYears} years paid
               </p>
               <YearlyDueSummary

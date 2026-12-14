@@ -25,7 +25,7 @@ const faqs = [
   {
     question: "How much does it cost to list an athlete?",
     answer:
-      "Listing is a one-time fee starting at $800, with discounts for signing up earlier in your athlete's high school career and a monthly payment plan available. See our pricing page for the full breakdown.",
+      "Listing starts at $550 per year for athletes who sign up early in high school. Seniors, JUCO and transfer athletes pay $650 upfront, or $800 on a monthly payment plan. See our pricing page for the full breakdown.",
   },
   {
     question: "Will I know when a coach looks at my athlete's profile?",

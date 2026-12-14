@@ -38,7 +38,7 @@ export function SubscriptionPlans({
               </div>
               <p className="text-sm text-muted-foreground">
                 Full price: <span className="font-semibold text-foreground">{formatCents(totalCents)}</span>{" "}
-                (the Early Sign-Up Price doesn&apos;t apply to payment plans)
+                (discounted pricing doesn&apos;t apply to payment plans)
               </p>
             </div>
 

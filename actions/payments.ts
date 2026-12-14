@@ -98,6 +98,7 @@ export async function createListingCheckoutSession(
       ...(tier.billedAnnually
         ? {
             agreementYears: String(tier.years),
+            agreementAnnualCents: String(tier.annualRateCents),
             agreementAcceptedAt: new Date().toISOString(),
           }
         : {}),

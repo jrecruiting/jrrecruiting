@@ -70,7 +70,11 @@ export default async function AdminYearlyPaymentsPage() {
                   </TableCell>
                   <TableCell>{player.parent?.email ?? "—"}</TableCell>
                   <TableCell>
-                    {years} years &middot; {formatCents(PACKAGE_TIERS.find((t) => t.years === years)?.annualRateCents ?? 0)}/yr
+                    {years} years &middot; {formatCents(
+                      player.agreementAnnualCents ??
+                        PACKAGE_TIERS.find((t) => t.years === years)?.annualRateCents ??
+                        0
+                    )}/yr
                     <p className="text-xs text-muted-foreground">
                       {player.agreementYearsPaid} of {years} paid
                     </p>

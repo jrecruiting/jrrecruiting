@@ -204,6 +204,8 @@ model Player {
   // When the parent ticked the "I agree to the multi-year terms" box at
   // checkout -- the record that they accepted the commitment.
   agreementAcceptedAt DateTime?
+  // Yearly price locked at sign-up, so later price changes never touch it
+  agreementAnnualCents Int?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

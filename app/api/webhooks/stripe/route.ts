@@ -198,11 +198,13 @@ export async function POST(req: Request) {
         const agreementYears = Number(session.metadata?.agreementYears);
         if (payment.status !== "PAID" && Number.isInteger(agreementYears) && agreementYears > 1) {
           const acceptedAt = new Date(session.metadata?.agreementAcceptedAt ?? "");
+          const annualCents = Number(session.metadata?.agreementAnnualCents);
           await prisma.player.update({
             where: { id: playerId },
             data: {
               agreementYears,
               agreementYearsPaid: 1,
+              agreementAnnualCents: annualCents > 0 ? annualCents : null,
               nextYearDueAt: addYears(new Date(), 1),
               agreementAcceptedAt: Number.isNaN(acceptedAt.getTime()) ? new Date() : acceptedAt,
             },
