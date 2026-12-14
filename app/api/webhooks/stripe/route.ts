@@ -4,6 +4,7 @@ import { stripe } from "@/lib/stripe";
 import { prisma } from "@/lib/prisma";
 import { scheduleOutboxFlush } from "@/lib/email/send";
 import { addYears } from "@/lib/agreement";
+import { notifyAdminOfCheckout, notifyAdminOfInvoice } from "@/lib/email/payment-notice";
 
 async function activateListing(playerId: string) {
   const player = await prisma.player.findUnique({
@@ -130,6 +131,18 @@ export async function POST(req: Request) {
     event = stripe.webhooks.constructEvent(body, signature ?? "", process.env.STRIPE_WEBHOOK_SECRET);
   } catch {
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+  }
+
+  // Told to the admin first, so they hear about the money even if activating
+  // the listing below fails.
+  if (
+    event.type === "checkout.session.completed" ||
+    event.type === "checkout.session.async_payment_succeeded"
+  ) {
+    await notifyAdminOfCheckout(event.data.object);
+  }
+  if (event.type === "invoice.paid") {
+    await notifyAdminOfInvoice(event.data.object);
   }
 
   if (event.type === "checkout.session.completed") {

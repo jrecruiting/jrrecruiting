@@ -26,6 +26,7 @@ import { TeamCoachProfileViewedEmail } from "./team-coach-profile-viewed";
 import { TeamCoachProfileUpdatedEmail } from "./team-coach-profile-updated";
 import { StarCreatedEmail } from "./star-created";
 import { AdminActivityDigestEmail } from "./admin-activity-digest";
+import { AdminPaymentReceivedEmail } from "./admin-payment-received";
 
 export type EmailTemplateKey =
   | "player-updated"
@@ -54,7 +55,8 @@ export type EmailTemplateKey =
   | "team-coach-profile-viewed"
   | "team-coach-profile-updated"
   | "star-created"
-  | "admin-activity-digest";
+  | "admin-activity-digest"
+  | "admin-payment-received";
 
 export function renderEmailTemplate(
   templateKey: string,
@@ -307,6 +309,19 @@ export function renderEmailTemplate(
             newCoaches={payload.newCoaches as { name: string; email: string; organization: string }[]}
             views={payload.views as { playerName: string; coachName: string }[]}
             stars={payload.stars as { playerName: string; coachName: string }[]}
+          />
+        ),
+      };
+    case "admin-payment-received":
+      return {
+        subject: `Payment received: ${payload.amount as string} from ${payload.payerName as string}`,
+        react: (
+          <AdminPaymentReceivedEmail
+            amount={payload.amount as string}
+            payerName={payload.payerName as string}
+            payerEmail={payload.payerEmail as string}
+            description={payload.description as string}
+            adminPath={payload.adminPath as string}
           />
         ),
       };
