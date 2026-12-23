@@ -16,6 +16,7 @@ import {
   syncPhotos,
   guessVideoProvider,
 } from "@/lib/player-data";
+import { photoConsentError } from "@/lib/validations/player";
 
 export type PlayerFormState = { error?: string } | undefined;
 
@@ -217,6 +218,8 @@ export async function createPlayerParent(
   let playerId: string;
   try {
     const data = parseCreatePlayerForm(formData);
+    const consentError = photoConsentError(data);
+    if (consentError) return { error: consentError };
 
     const player = await prisma.player.create({
       data: {
@@ -280,6 +283,8 @@ export async function updatePlayerParent(
 
   try {
     const data = parseUpdatePlayerForm(formData);
+    const consentError = photoConsentError(data);
+    if (consentError) return { error: consentError };
 
     // The parent's own number lives on their account, not this player --
     // applied immediately rather than staged below, since it's the

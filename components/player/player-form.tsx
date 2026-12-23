@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { startTransition, useActionState, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -192,7 +192,8 @@ export function PlayerForm({
   // actually deleted a previously-saved video's notes/stats after adding
   // a second one in the same visit. Keeping the value in React state
   // instead of the DOM sidesteps the reset entirely: React doesn't reset
-  // fields whose displayed value it directly controls.
+  // fields whose displayed value it directly controls. (handleSubmit below
+  // now avoids that reset for the whole form; this stays as a safety net.)
   function updateVideoRow(key: string, field: "url" | "title" | "notes", value: string) {
     setVideoRows((rows) => rows.map((r) => (r.key === key ? { ...r, [field]: value } : r)));
   }
@@ -225,10 +226,20 @@ export function PlayerForm({
     formRef.current?.requestSubmit();
   }
 
+  // React 19 clears every uncontrolled field after a <form action> runs, even
+  // when the server only sent back a validation error. Dispatching the action
+  // ourselves skips that reset. `action` stays on the form for a submit made
+  // before the page has hydrated.
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => formAction(formData));
+  }
+
   const showGradYear = playerType !== "JUCO" && playerType !== "TRANSFER";
 
   return (
-    <form ref={formRef} action={formAction} className="flex max-w-2xl flex-col gap-6">
+    <form ref={formRef} action={formAction} onSubmit={handleSubmit} className="flex max-w-2xl flex-col gap-6">
       {promptAnnounceOnSave && (
         <input type="hidden" name="announce" ref={announceInputRef} defaultValue="false" />
       )}
@@ -465,6 +476,7 @@ export function PlayerForm({
           )}
           <Label htmlFor="photoConsent" className="text-sm font-normal">
             I have the right to publish this player&apos;s photo
+            {requireConsentDialog && " (required if you add a photo)"}
           </Label>
         </div>
       </FormSection>

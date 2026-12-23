@@ -55,6 +55,19 @@ const basePlayerFields = {
   parentCellPhone: optionalString(20),
 };
 
+// For the parent-facing forms only: a photo can't be saved unless the parent
+// has confirmed they have the right to publish it. Admin forms don't use this.
+export function photoConsentError(data: {
+  primaryPhotoUrl?: string;
+  extraPhotos: string[];
+  photoConsent?: boolean;
+}) {
+  const hasPhoto = Boolean(data.primaryPhotoUrl) || data.extraPhotos.length > 0;
+  return hasPhoto && !data.photoConsent
+    ? "Check the box confirming you have the right to publish the photo, or remove the photo."
+    : null;
+}
+
 // Graduation year only applies to High School athletes -- JUCO/Transfer
 // players don't have one, so it's optional at the field level and enforced
 // here instead, where playerType is available to check against.
