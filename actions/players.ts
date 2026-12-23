@@ -17,6 +17,7 @@ import {
   guessVideoProvider,
 } from "@/lib/player-data";
 import { photoConsentError } from "@/lib/validations/player";
+import { notifyAdminOfNewAthlete } from "@/lib/email/new-athlete-notice";
 
 export type PlayerFormState = { error?: string } | undefined;
 
@@ -262,6 +263,12 @@ export async function createPlayerParent(
     }
     throw error;
   }
+
+  // The athlete is saved by now, so a failed notice must not show the parent
+  // an error and invite a duplicate.
+  await notifyAdminOfNewAthlete(playerId).catch((error) =>
+    console.error("New-athlete notice failed", error)
+  );
 
   revalidatePath("/dashboard");
   redirect(`/dashboard/players/${playerId}/payment`);

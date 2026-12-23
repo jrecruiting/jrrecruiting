@@ -14,6 +14,7 @@ import { NewClaimRequestEmail } from "./new-claim-request";
 import { NewEditRequestEmail } from "./new-edit-request";
 import { NewCoachSignupEmail } from "./new-coach-signup";
 import { NewParentSignupEmail } from "./new-parent-signup";
+import { AdminNewAthleteEmail } from "./admin-new-athlete";
 import { VerifyEmailEmail } from "./verify-email";
 import { NewOfferSubmittedEmail } from "./new-offer-submitted";
 import { OfferApprovedEmail } from "./offer-approved";
@@ -56,7 +57,8 @@ export type EmailTemplateKey =
   | "team-coach-profile-updated"
   | "star-created"
   | "admin-activity-digest"
-  | "admin-payment-received";
+  | "admin-payment-received"
+  | "admin-new-athlete";
 
 export function renderEmailTemplate(
   templateKey: string,
@@ -322,6 +324,21 @@ export function renderEmailTemplate(
             payerEmail={payload.payerEmail as string}
             description={payload.description as string}
             adminPath={payload.adminPath as string}
+          />
+        ),
+      };
+    case "admin-new-athlete":
+      return {
+        subject: `New athlete added (not paid yet): ${payload.athleteName as string}`,
+        react: (
+          <AdminNewAthleteEmail
+            athleteName={payload.athleteName as string}
+            details={payload.details as string}
+            parentName={payload.parentName as string}
+            parentEmail={payload.parentEmail as string}
+            parentCell={payload.parentCell as string}
+            athleteCell={payload.athleteCell as string}
+            playerId={payload.playerId as string}
           />
         ),
       };

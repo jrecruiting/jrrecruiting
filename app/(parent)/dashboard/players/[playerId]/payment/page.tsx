@@ -4,6 +4,8 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { tierForPlayer, priceForTier, formatCents } from "@/lib/pricing";
 import { needsPhotoConsent } from "@/lib/photo-consent";
+import { hasUnrecordedPayment } from "@/lib/unrecorded-payment";
+import { AwaitingActivation } from "@/components/parent/awaiting-activation";
 import { PaymentOptions } from "@/components/parent/payment-options";
 import { MountReveal } from "@/components/parent/mount-reveal";
 import { Button } from "@/components/ui/button";
@@ -21,10 +23,10 @@ export default async function PlayerPaymentPage({
   searchParams,
 }: {
   params: Promise<{ playerId: string }>;
-  searchParams: Promise<{ success?: string; canceled?: string }>;
+  searchParams: Promise<{ canceled?: string }>;
 }) {
   const { playerId } = await params;
-  const { success, canceled } = await searchParams;
+  const { canceled } = await searchParams;
   const session = await auth();
 
   const player = await prisma.player.findUnique({ where: { id: playerId } });
@@ -61,6 +63,15 @@ export default async function PlayerPaymentPage({
           nativeButton={false}
           render={<Link href="/dashboard">Back to My Athletes</Link>}
         />
+      </div>
+    );
+  }
+
+  // Paid, but Stripe's notice hasn't arrived yet: no pay buttons.
+  if (await hasUnrecordedPayment(playerId)) {
+    return (
+      <div className="mx-auto flex max-w-lg flex-col gap-6 py-16">
+        <AwaitingActivation firstName={player.firstName} />
       </div>
     );
   }
@@ -102,15 +113,6 @@ export default async function PlayerPaymentPage({
           </p>
         </MountReveal>
       )}
-      {success && (
-        <MountReveal delay={0.05}>
-          <p className="rounded-md border border-gold/30 bg-gold/10 px-4 py-3 text-sm text-gold">
-            Payment received &mdash; activating the profile now. This page will
-            update automatically once it&apos;s live.
-          </p>
-        </MountReveal>
-      )}
-
       <MountReveal delay={0.1}>
         <PaymentOptions
           playerId={playerId}
