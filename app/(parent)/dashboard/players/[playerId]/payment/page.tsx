@@ -3,6 +3,7 @@ import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { tierForPlayer, priceForTier, formatCents } from "@/lib/pricing";
+import { needsPhotoConsent } from "@/lib/photo-consent";
 import { PaymentOptions } from "@/components/parent/payment-options";
 import { MountReveal } from "@/components/parent/mount-reveal";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ export default async function PlayerPaymentPage({
   if (!player || player.parentId !== session!.user.id) notFound();
 
   const tier = tierForPlayer(player);
+  const consentNeeded = await needsPhotoConsent(player);
   // What checkout charges today: the first year of a multi-year package, or
   // the whole fee for a single-year one.
   const { firstPaymentCents } = priceForTier(tier);
@@ -110,7 +112,12 @@ export default async function PlayerPaymentPage({
       )}
 
       <MountReveal delay={0.1}>
-        <PaymentOptions playerId={playerId} tier={tier} priceLabel={priceLabel} />
+        <PaymentOptions
+          playerId={playerId}
+          tier={tier}
+          priceLabel={priceLabel}
+          photoConsentName={consentNeeded ? player.firstName : undefined}
+        />
       </MountReveal>
 
       <p className="text-center text-xs text-muted-foreground">

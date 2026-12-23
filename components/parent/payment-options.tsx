@@ -21,11 +21,17 @@ export function PaymentOptions({
   playerId,
   tier,
   priceLabel,
+  photoConsentName,
 }: {
   playerId: string;
   tier: PackageTier;
   priceLabel: string;
+  /** Athlete's first name, set only when their photo still needs permission. */
+  photoConsentName?: string;
 }) {
+  const [photoAccepted, setPhotoAccepted] = useState(false);
+  // undefined: nothing to ask. Otherwise whether the box is ticked.
+  const photoConsent = photoConsentName ? photoAccepted : undefined;
   const [mode, setMode] = useState<"full" | "monthly">("full");
   const [promoExpanded, setPromoExpanded] = useState(false);
   const [promoInput, setPromoInput] = useState("");
@@ -111,6 +117,21 @@ export function PaymentOptions({
           </button>
         ))}
 
+      {photoConsentName && (
+        <label className="flex items-start gap-2.5 rounded-lg border border-gold/30 bg-gold/5 px-3 py-2.5 text-sm">
+          <input
+            type="checkbox"
+            checked={photoAccepted}
+            onChange={(e) => setPhotoAccepted(e.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[var(--gold)]"
+          />
+          <span>
+            I have the right to publish {photoConsentName}&apos;s photo, and I authorize J.R.
+            Recruiting to use it on jrrecruiting.com. Please check this box to continue.
+          </span>
+        </label>
+      )}
+
       <AnimatePresence mode="wait">
         <motion.div
           key={mode}
@@ -193,11 +214,17 @@ export function PaymentOptions({
                   promoCode={appliedPromo ?? undefined}
                   agreementYears={annual ? tier.years : undefined}
                   annualLabel={formatCents(annualRateCents)}
+                  photoConsent={photoConsent}
                 />
               </CardContent>
             </Card>
           ) : (
-            <PaymentPlanOptions playerId={playerId} tier={tier} promoCode={appliedPromo ?? undefined} />
+            <PaymentPlanOptions
+              playerId={playerId}
+              tier={tier}
+              promoCode={appliedPromo ?? undefined}
+              photoConsent={photoConsent}
+            />
           )}
         </motion.div>
       </AnimatePresence>

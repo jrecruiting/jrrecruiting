@@ -12,6 +12,7 @@ export function PaymentButton({
   promoCode,
   agreementYears,
   annualLabel,
+  photoConsent,
 }: {
   playerId: string;
   priceLabel: string;
@@ -20,6 +21,8 @@ export function PaymentButton({
   agreementYears?: number;
   /** Per-year price, e.g. "$650" -- shown in the agreement checkbox. */
   annualLabel?: string;
+  /** Set only when the athlete's photo needs permission: is the box ticked? */
+  photoConsent?: boolean;
 }) {
   const boundAction = createListingCheckoutSession.bind(null, playerId);
   const [state, formAction, isPending] = useActionState(boundAction, undefined);
@@ -29,6 +32,7 @@ export function PaymentButton({
   return (
     <form action={formAction} className="flex flex-col gap-2">
       {promoCode && <input type="hidden" name="promoCode" value={promoCode} />}
+      {photoConsent && <input type="hidden" name="photoConsentAccepted" value="on" />}
       {needsAgreement && (
         <label className="flex items-start gap-2.5 text-sm">
           <input
@@ -55,7 +59,7 @@ export function PaymentButton({
       )}
       <Button
         type="submit"
-        disabled={isPending || (needsAgreement && !accepted)}
+        disabled={isPending || (needsAgreement && !accepted) || photoConsent === false}
         className="bg-gold text-gold-foreground hover:bg-gold/90"
       >
         {isPending

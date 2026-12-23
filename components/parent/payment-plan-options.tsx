@@ -20,12 +20,14 @@ function PlanOption({
   tier,
   plan,
   promoCode,
+  photoConsent,
   index,
 }: {
   playerId: string;
   tier: PackageTier;
   plan: SubscriptionPlan;
   promoCode?: string;
+  photoConsent?: boolean;
   index: number;
 }) {
   const boundAction = createPaymentPlanCheckoutSession.bind(null, playerId);
@@ -64,9 +66,10 @@ function PlanOption({
           <form action={formAction} className="flex flex-col gap-2">
             <input type="hidden" name="upfrontPercent" value={plan.upfrontPercent} />
             {promoCode && <input type="hidden" name="promoCode" value={promoCode} />}
+            {photoConsent && <input type="hidden" name="photoConsentAccepted" value="on" />}
             <Button
               type="submit"
-              disabled={isPending}
+              disabled={isPending || photoConsent === false}
               className="w-full bg-gold text-gold-foreground hover:bg-gold/90"
             >
               {isPending ? "Redirecting to checkout..." : "Choose This Plan"}
@@ -87,10 +90,12 @@ export function PaymentPlanOptions({
   playerId,
   tier,
   promoCode,
+  photoConsent,
 }: {
   playerId: string;
   tier: PackageTier;
   promoCode?: string;
+  photoConsent?: boolean;
 }) {
   const plans = SUBSCRIPTION_PLANS[tier.id];
 
@@ -104,6 +109,7 @@ export function PaymentPlanOptions({
             tier={tier}
             plan={plan}
             promoCode={promoCode}
+            photoConsent={photoConsent}
             index={index}
           />
         ))}

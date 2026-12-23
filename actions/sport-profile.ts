@@ -6,7 +6,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/permissions";
 import { requireOwnedPlayer } from "@/actions/players";
-import { parseCreatePlayerForm, buildPlayerData, guessVideoProvider } from "@/lib/player-data";
+import { parseCreatePlayerForm, buildPlayerData, guessVideoProvider, syncPhotos } from "@/lib/player-data";
 import { photoConsentError } from "@/lib/validations/player";
 
 export type PlayerFormState = { error?: string } | undefined;
@@ -46,6 +46,7 @@ async function createSpinoffProfile(
           : undefined,
     },
   });
+  await syncPhotos(player.id, data.extraPhotos);
 
   return player.id;
 }

@@ -16,7 +16,10 @@ export default async function NewSportProfilePage({
   const session = await auth();
 
   const [source, sports] = await Promise.all([
-    prisma.player.findUnique({ where: { id: playerId } }),
+    prisma.player.findUnique({
+      where: { id: playerId },
+      include: { media: { where: { type: "PHOTO" }, orderBy: { sortOrder: "asc" } } },
+    }),
     getSports(),
   ]);
 
@@ -105,6 +108,7 @@ export default async function NewSportProfilePage({
           gpa: source.gpa?.toString(),
           bio: source.bio,
           primaryPhotoUrl: source.primaryPhotoUrl,
+          extraPhotos: source.media.map((m) => m.url),
           photoConsent: source.photoConsent,
           instagramHandle: source.instagramHandle,
           xHandle: source.xHandle,

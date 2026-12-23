@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { requireRole } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
+import { needsPhotoConsent } from "@/lib/photo-consent";
 import {
   tierForPlayer,
   priceForTier,
@@ -26,6 +27,40 @@ function oneMonthFromNow(): number {
   return Math.floor(d.getTime() / 1000);
 }
 
+const ALREADY_PAID_MESSAGE =
+  "We already received a payment for this athlete. It can take a few minutes to show. Please don't pay again. If the profile still isn't live, contact us at jrodriguez@jrrecruiting.com.";
+
+/**
+ * True if this athlete has a finished Stripe checkout the webhook hasn't
+ * recorded yet, so a parent who comes back right after paying isn't charged
+ * twice.
+ */
+async function hasUnrecordedPayment(playerId: string) {
+  const client = stripe;
+  if (!client) return false;
+
+  const [payments, plan] = await Promise.all([
+    prisma.payment.findMany({
+      where: { playerId, status: "PENDING" },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+      select: { stripeCheckoutSessionId: true },
+    }),
+    prisma.paymentPlanSubscription.findUnique({
+      where: { playerId },
+      select: { stripeCheckoutSessionId: true, stripeSubscriptionId: true },
+    }),
+  ]);
+  const sessionIds = payments.map((p) => p.stripeCheckoutSessionId);
+  // Once the webhook has recorded a plan it has a subscription id.
+  if (plan && !plan.stripeSubscriptionId) sessionIds.push(plan.stripeCheckoutSessionId);
+
+  const sessions = await Promise.all(
+    sessionIds.map((id) => client.checkout.sessions.retrieve(id).catch(() => null))
+  );
+  return sessions.some((s) => s?.status === "complete");
+}
+
 export async function createListingCheckoutSession(
   playerId: string,
   _prevState: CheckoutState,
@@ -45,6 +80,13 @@ export async function createListingCheckoutSession(
       error:
         "Payments aren't configured yet on this environment. Add STRIPE_SECRET_KEY to enable checkout.",
     };
+  }
+
+  if (await hasUnrecordedPayment(playerId)) return { error: ALREADY_PAID_MESSAGE };
+
+  const consentNeeded = await needsPhotoConsent(player);
+  if (consentNeeded && formData.get("photoConsentAccepted") !== "on") {
+    return { error: "Please confirm you have permission to publish the photo before continuing." };
   }
 
   const tier = tierForPlayer(player);
@@ -119,7 +161,10 @@ export async function createListingCheckoutSession(
     },
   });
 
-  await prisma.player.update({ where: { id: playerId }, data: { listingStatus: "PENDING_PAYMENT" } });
+  await prisma.player.update({
+    where: { id: playerId },
+    data: { listingStatus: "PENDING_PAYMENT", ...(consentNeeded ? { photoConsent: true } : {}) },
+  });
 
   redirect(checkoutSession.url);
 }
@@ -143,6 +188,13 @@ export async function createPaymentPlanCheckoutSession(
       error:
         "Payments aren't configured yet on this environment. Add STRIPE_SECRET_KEY to enable checkout.",
     };
+  }
+
+  if (await hasUnrecordedPayment(playerId)) return { error: ALREADY_PAID_MESSAGE };
+
+  const consentNeeded = await needsPhotoConsent(player);
+  if (consentNeeded && formData.get("photoConsentAccepted") !== "on") {
+    return { error: "Please confirm you have permission to publish the photo before continuing." };
   }
 
   const upfrontPercent = formData.get("upfrontPercent") === "30" ? 30 : 20;
@@ -228,7 +280,10 @@ export async function createPaymentPlanCheckoutSession(
     },
   });
 
-  await prisma.player.update({ where: { id: playerId }, data: { listingStatus: "PENDING_PAYMENT" } });
+  await prisma.player.update({
+    where: { id: playerId },
+    data: { listingStatus: "PENDING_PAYMENT", ...(consentNeeded ? { photoConsent: true } : {}) },
+  });
 
   redirect(checkoutSession.url);
 }

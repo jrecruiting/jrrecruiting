@@ -20,7 +20,7 @@ const statusVariant: Record<string, "default" | "secondary" | "outline" | "destr
 const statusLabel: Record<string, string> = {
   ACTIVE: "Live",
   DRAFT: "Draft — payment needed",
-  PENDING_PAYMENT: "Payment processing",
+  PENDING_PAYMENT: "Payment not finished",
   INACTIVE: "Inactive",
   EXPIRED: "Expired",
 };
@@ -199,7 +199,7 @@ export function DashboardContent({
                       nativeButton={false}
                       render={<Link href={`/dashboard/players/${player.id}/edit`}>Edit</Link>}
                     />
-                    {player.listingStatus === "DRAFT" && (
+                    {(player.listingStatus === "DRAFT" || player.listingStatus === "PENDING_PAYMENT") && (
                       <Button
                         size="sm"
                         className="bg-gold text-gold-foreground hover:bg-gold/90"
